@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 6.0.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Cherry_1" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="13acf49e-4913-4d1b-bccc-113817ad15d1">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Conexion Gestion Pedidos"/>
+	<style name="Title" forecolor="#FFFFFF" fontName="Times New Roman" fontSize="50" isBold="false"/>
+	<style name="SubTitle" forecolor="#CCCCCC" fontName="Times New Roman" fontSize="18" isBold="false"/>
+	<style name="Column header" forecolor="#666666" fontName="Times New Roman" fontSize="14" isBold="true"/>
+	<style name="Detail" mode="Transparent" fontName="Times New Roman"/>
+	<style name="Row" mode="Transparent" fontName="Times New Roman" pdfFontName="Times-Roman">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT}%2 == 0]]></conditionExpression>
+			<style mode="Opaque" backcolor="#F0EFEF"/>
+		</conditionalStyle>
+	</style>
+	<subDataset name="DatasetGrafico" uuid="203c638f-ad45-498a-831e-80d3d2f0c89c">
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Conexion Gestion Pedidos"/>
+		<queryString language="SQL">
+			<![CDATA[SELECT categoria, SUM(precio_unitario * cantidad) as total_ventas
+FROM pedidos
+GROUP BY categoria]]>
+		</queryString>
+		<field name="categoria" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="categoria"/>
+			<property name="com.jaspersoft.studio.field.label" value="categoria"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+		</field>
+		<field name="total_ventas" class="java.lang.Double">
+			<property name="com.jaspersoft.studio.field.name" value="total_ventas"/>
+			<property name="com.jaspersoft.studio.field.label" value="total_ventas"/>
+		</field>
+	</subDataset>
+	<parameter name="FiltroCategoria" class="java.lang.String"/>
+	<parameter name="FechaInicio" class="java.sql.Date"/>
+	<parameter name="FechaFin" class="java.sql.Date"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT 
+    id_pedido,
+    producto,
+    categoria,
+    precio_unitario,
+    cantidad,
+    fecha_pedido
+FROM pedidos
+WHERE 
+    (categoria LIKE $P{FiltroCategoria} OR $P{FiltroCategoria} IS NULL OR $P{FiltroCategoria} = '')
+    AND 
+    (fecha_pedido >= $P{FechaInicio} OR $P{FechaInicio} IS NULL)
+    AND 
+    (fecha_pedido <= $P{FechaFin} OR $P{FechaFin} IS NULL)
+ORDER BY categoria, fecha_pedido]]>
+	</queryString>
+	<field name="id_pedido" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id_pedido"/>
+		<property name="com.jaspersoft.studio.field.label" value="id_pedido"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+	</field>
+	<field name="producto" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="producto"/>
+		<property name="com.jaspersoft.studio.field.label" value="producto"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+	</field>
+	<field name="categoria" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="categoria"/>
+		<property name="com.jaspersoft.studio.field.label" value="categoria"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+	</field>
+	<field name="precio_unitario" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.name" value="precio_unitario"/>
+		<property name="com.jaspersoft.studio.field.label" value="precio_unitario"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+	</field>
+	<field name="cantidad" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="cantidad"/>
+		<property name="com.jaspersoft.studio.field.label" value="cantidad"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+	</field>
+	<field name="fecha_pedido" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.name" value="fecha_pedido"/>
+		<property name="com.jaspersoft.studio.field.label" value="fecha_pedido"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pedidos"/>
+	</field>
+	<variable name="ImporteLinea" class="java.lang.Double">
+		<variableExpression><![CDATA[$F{precio_unitario} * $F{cantidad}]]></variableExpression>
+	</variable>
+	<variable name="SumaCategoria" class="java.lang.Double" resetType="Group" resetGroup="GrupoCategoria" calculation="Sum">
+		<variableExpression><![CDATA[$V{ImporteLinea}]]></variableExpression>
+	</variable>
+	<variable name="TotalEmpresa" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$V{ImporteLinea}]]></variableExpression>
+	</variable>
+	<group name="GrupoCategoria">
+		<groupExpression><![CDATA[$F{categoria}]]></groupExpression>
+		<groupHeader>
+			<band height="50">
+				<textField isStretchWithOverflow="true">
+					<reportElement style="Detail" positionType="Float" x="0" y="10" width="92" height="18" forecolor="#FA100C" uuid="3cf936d5-2eba-4dc4-833b-b6e872919fbf">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="865b6e31-fb61-492e-b28e-1b322af452fa"/>
+					</reportElement>
+					<textElement>
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{categoria}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="52">
+				<staticText>
+					<reportElement style="Column header" x="0" y="7" width="140" height="18" forecolor="#000000" uuid="a8a843f8-6ff6-4d55-885f-9c12c587001f">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="caecf9f7-b620-4247-b63c-0f6d1053bd28"/>
+					</reportElement>
+					<textElement>
+						<font isBold="false"/>
+					</textElement>
+					<text><![CDATA[Total de esta categoría:]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="140" y="7" width="100" height="18" uuid="89573534-9666-44e0-97aa-81dbbda129c8"/>
+					<textFieldExpression><![CDATA[$V{SumaCategoria}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="132" splitType="Stretch">
+			<frame>
+				<reportElement mode="Opaque" x="0" y="0" width="553" height="95" backcolor="#D93D3B" uuid="6c6ca4e1-17cd-4913-93d6-5e670ea9ae8a"/>
+				<staticText>
+					<reportElement style="Title" x="100" y="10" width="370" height="66" uuid="a2a2cac8-5a7d-4487-8c54-dab235ce4e21"/>
+					<textElement>
+						<font isBold="false"/>
+					</textElement>
+					<text><![CDATA[Gestion Pedidos]]></text>
+				</staticText>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="0" y="100" width="555" height="32" forecolor="#000000" backcolor="#CC0000" uuid="e3c14156-5b51-4201-918b-97fdc012e5d4"/>
+			</frame>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="26" splitType="Stretch">
+			<staticText>
+				<reportElement style="Column header" x="0" y="7" width="92" height="18" forecolor="#000000" uuid="b89e1e06-2712-42e5-afdb-015541b5465c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="caecf9f7-b620-4247-b63c-0f6d1053bd28"/>
+				</reportElement>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[id_pedido]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="Column header" x="92" y="7" width="92" height="18" forecolor="#000000" uuid="99e4d5fb-0015-4adf-986c-183e76c40ed6">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="106ace83-10d2-4260-ac4b-70736b02f858"/>
+				</reportElement>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[producto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="Column header" x="184" y="7" width="92" height="18" forecolor="#000000" uuid="cb910aa7-9315-4504-8b50-c202c33e52d9">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8830517f-8e42-401b-8f14-5472b0db1894"/>
+				</reportElement>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[precio_unitario]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="Column header" x="276" y="7" width="92" height="18" forecolor="#000000" uuid="6ba686a0-1611-4046-8090-69ac6cf5b4f8">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="72219999-31a7-46f6-9761-89b1878ad23d"/>
+				</reportElement>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[cantidad]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="Column header" x="370" y="7" width="92" height="18" forecolor="#000000" uuid="b44e8dbc-527b-4e0b-b2b8-398742a0ca89">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e19790ba-1652-46f0-bb92-0bda74b9b743"/>
+				</reportElement>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[fecha_pedido]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="18" splitType="Stretch">
+			<frame>
+				<reportElement style="Row" mode="Opaque" x="0" y="0" width="555" height="18" uuid="b50221b5-8254-440b-8c6f-1f0b138c9259"/>
+				<textField isStretchWithOverflow="true">
+					<reportElement style="Detail" positionType="Float" x="0" y="0" width="92" height="18" uuid="69aaae02-54fc-4160-9a94-eeeff5592c40">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="caecf9f7-b620-4247-b63c-0f6d1053bd28"/>
+					</reportElement>
+					<textElement>
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{id_pedido}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement style="Detail" positionType="Float" x="92" y="0" width="78" height="18" uuid="2d646f6f-baf8-4621-9036-2aa56b866610">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="106ace83-10d2-4260-ac4b-70736b02f858"/>
+					</reportElement>
+					<textElement>
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{producto}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement style="Detail" positionType="Float" x="184" y="0" width="92" height="18" uuid="755cf385-14f3-4ce7-8682-8b6a8e729284">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8830517f-8e42-401b-8f14-5472b0db1894"/>
+					</reportElement>
+					<textElement>
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{precio_unitario}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement style="Detail" positionType="Float" x="276" y="0" width="92" height="18" uuid="c1519e5b-36cf-436e-8489-2edf998dd18f">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="72219999-31a7-46f6-9761-89b1878ad23d"/>
+					</reportElement>
+					<textElement>
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement style="Detail" positionType="Float" x="368" y="0" width="92" height="18" uuid="6a4cf06a-f68e-43f3-9d40-aa79a1b16842">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e19790ba-1652-46f0-bb92-0bda74b9b743"/>
+					</reportElement>
+					<textElement>
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{fecha_pedido}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="460" y="0" width="93" height="18" uuid="9c8d940b-aa02-4c0c-96e0-643ce5eb74cd"/>
+					<textFieldExpression><![CDATA[$V{ImporteLinea}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="7" splitType="Stretch">
+			<line>
+				<reportElement positionType="FixRelativeToBottom" x="0" y="3" width="555" height="1" uuid="1133a906-5b71-476e-9f3e-bc97c97058c1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineColor="#999999"/>
+				</graphicElement>
+			</line>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="25" splitType="Stretch">
+			<frame>
+				<reportElement mode="Opaque" x="0" y="1" width="555" height="24" forecolor="#D0B48E" backcolor="#FF1612" uuid="729c3539-f946-4d0e-a0a7-bda2815ea1b0"/>
+				<textField evaluationTime="Report">
+					<reportElement style="Column header" x="513" y="0" width="40" height="20" forecolor="#FFFFFF" uuid="4834e99c-7f6c-485a-b098-50e5187f2ab4"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement style="Column header" x="433" y="0" width="80" height="20" forecolor="#FFFFFF" uuid="9825b46e-76f1-469a-abb8-a1cc27aad685"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="10" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+				</textField>
+				<textField pattern="EEEEE dd MMMMM yyyy">
+					<reportElement style="Column header" x="2" y="1" width="197" height="20" forecolor="#FFFFFF" uuid="137d38c7-1a83-4fc5-b156-9d5f1b1a0ddc"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="200" splitType="Stretch">
+			<pieChart>
+				<chart evaluationTime="Report">
+					<reportElement x="0" y="0" width="200" height="200" uuid="50f8bcbd-1e3b-4570-973b-c78e148bbcaa"/>
+					<chartTitle/>
+					<chartSubtitle/>
+					<chartLegend/>
+				</chart>
+				<pieDataset>
+					<dataset>
+						<datasetRun subDataset="DatasetGrafico" uuid="82fa76b7-f5d9-4e6c-92a7-95b901904541">
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+					<keyExpression><![CDATA[$F{categoria}]]></keyExpression>
+					<valueExpression><![CDATA[$F{total_ventas}]]></valueExpression>
+					<labelExpression><![CDATA[$F{categoria}]]></labelExpression>
+				</pieDataset>
+				<piePlot>
+					<plot/>
+					<itemLabel/>
+				</piePlot>
+			</pieChart>
+		</band>
+	</summary>
+</jasperReport>
